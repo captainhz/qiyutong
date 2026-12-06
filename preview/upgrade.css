@@ -1,0 +1,32 @@
+/* 0.3: Chinese-first layout and e-ink contrast. Extra navigation is preview-only. */
+.caption-stack{display:grid;grid-template-rows:minmax(0,2fr) minmax(0,1fr);gap:6px;flex:1;min-height:0}
+.caption-stack .caption-panel{min-height:0}
+.device.tablet{width:502px;max-width:100%}
+.device.tablet .screen{height:auto;aspect-ratio:3 / 4}
+.viewport-switch{max-width:100%;gap:1px}
+.viewport-switch button{padding:7px 9px;font-size:9px}
+.screen button.probe-button{width:100%;margin-top:10px;border:1px solid var(--app-muted)}
+.screen .probe-status{font-size:12px;line-height:1.8;color:var(--app-text);margin:8px 0}
+.ink-switch{display:flex;align-items:center;gap:8px;min-height:48px;font-size:13px;line-height:1.6;margin:16px 0 6px}
+.ink-switch input{accent-color:var(--mint);width:18px;height:18px;flex:none}
+.screen.ink{--app-bg:#fff;--app-panel:#f5f5f5;--app-text:#111;--app-muted:#4b4b4b;--mint:#111;--gold:#222;background:white;color:#111;color-scheme:light}
+.screen.ink .caption-panel,.screen.ink button{border:1px solid #555}
+.screen.ink .caption-panel.target{background:#fff}
+.screen.ink button.primary{background:#111;color:#fff}
+.screen.ink button:hover{background:#e8e8e8}
+.screen.ink button.primary:hover{background:#333}
+.screen.ink button.text-button{border:0}
+.screen.ink .font-sample{background:#f5f5f5;border:1px solid #777}
+.screen.ink .app-menu{background:#fff;border-color:#555;box-shadow:0 5px 15px #0002}
+.screen.ink .app-menu button{border:0}
+.screen.ink .demo-tag,.screen.ink .warning-box{background:#f4f4f4;border-color:#777;color:#333!important}
+.screen.ink .warning-box strong,.screen.ink .warning-box p{color:#222}
+.screen.ink .meter{background:#aaa}
+.screen.ink .is-playing .meter i{animation:none;width:0}
+.screen.ink .diagnostic div,.screen.ink .divider{border-color:#888}
+.screen.ink .size-readout{color:#111}
+.screen.ink .key-field{border-color:#555}
+.screen.ink .model-radio input{border-color:#555}
+.screen.ink .caption-content{scrollbar-color:#777 #fff}
+@media(max-width:650px){.device.tablet{width:100%}.viewport-switch button{font-size:8px;padding:7px 8px}}
+@media(max-width:360px){.app-header .app-brand h2{font-size:21px}}
