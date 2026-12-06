@@ -1,0 +1,24 @@
+.tools/
+.gradle/
+**/build/
+local.properties
+*.jks
+*.keystore
+.idea/
+.DS_Store
+.env*
+
+# Generated installers and source bundles are published separately from Git history.
+dist/
+# Downloaded vendor examples are reference material, not project source.
+notes/reference/
+__pycache__/
+*.pyc
+# Local credentials and private keys.
+*.pem
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+# Unrelated downloaded image.
+wxmpurl-*.png
