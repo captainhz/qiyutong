@@ -1,0 +1,80 @@
+plugins {
+    id 'com.android.application'
+    id 'com.google.protobuf'
+}
+
+android {
+    namespace 'com.babeltower.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.babeltower.app'
+        minSdk 23
+        targetSdk 35
+        versionCode 25
+        versionName '0.5.20'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    testOptions {
+        unitTests.returnDefaultValues = true
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            doFirst { layout.buildDirectory.dir('test-home').get().asFile.mkdirs() }
+            systemProperty 'user.home', layout.buildDirectory.dir('test-home').get().asFile.absolutePath
+            systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+            systemProperty 'babel.previewDir', layout.buildDirectory.dir('previews').get().asFile.absolutePath
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (project.hasProperty('localUpgradeSigning')) {
+                signingConfig signingConfigs.debug
+            }
+        }
+    }
+    packaging {
+        resources.excludes += ['META-INF/versions/**']
+    }
+}
+
+protobuf {
+    protoc { artifact = 'com.google.protobuf:protoc:3.25.5' }
+    generateProtoTasks {
+        all().configureEach { task ->
+            task.builtins { java { option 'lite' } }
+        }
+    }
+}
+
+dependencies {
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.78.1'
+    implementation 'com.google.protobuf:protobuf-javalite:3.25.5'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}
+
+// Compile the same protocol on macOS to keep the two endpoints in sync.
+configurations { desktopCrypto }
+dependencies { desktopCrypto 'org.bouncycastle:bcprov-jdk18on:1.78.1' }
+def desktopClasses = tasks.register('compileMacSetup', JavaCompile) {
+    source fileTree('src/main/java/com/babeltower/app/pairing') { include '*.java' }
+    source rootProject.fileTree('desktop') { include '*.java' }
+    classpath = configurations.desktopCrypto
+    destinationDirectory = layout.buildDirectory.dir('mac-setup/classes')
+    options.encoding = 'UTF-8'
+    options.release = 11
+}
+tasks.register('macSetupJar', Jar) {
+    from desktopClasses.flatMap { it.destinationDirectory }
+    from({ configurations.desktopCrypto.collect { zipTree(it) } }) {
+        exclude 'META-INF/versions/**', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class'
+    }
+    manifest.attributes('Main-Class': 'com.babeltower.desktop.MacSetup')
+    archiveFileName = 'Qiyutong-Key-Setup.jar'
+    destinationDirectory = layout.buildDirectory.dir('mac-setup')
+}
